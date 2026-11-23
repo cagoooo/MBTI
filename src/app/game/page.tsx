@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { getScene, START_SCENE_ID, TOTAL_CHAPTERS } from "@/lib/scenes";
@@ -56,6 +56,43 @@ export default function GamePage() {
   );
 }
 
+/** 單人模式的進度存檔 (中途離開 / 重新整理可繼續) */
+const PROGRESS_KEY = "mbti-game-progress";
+const PROGRESS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** 轉場鎖的保險時間：即使動畫沒觸發完成事件 (例如減少動態效果) 也一定會解鎖 */
+const TRANSITION_FAILSAFE_MS = 1800;
+
+interface SavedProgress {
+  v: 1;
+  sceneId: string;
+  scores: Scores;
+  branch: Branch;
+  history: HistoryEntry[];
+  ts: number;
+}
+
+function readSavedProgress(): SavedProgress | null {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as SavedProgress;
+    if (!d || d.v !== 1 || !Array.isArray(d.history) || d.history.length === 0) return null;
+    if (typeof d.ts !== "number" || Date.now() - d.ts > PROGRESS_TTL_MS) return null;
+    const sc = d.scores as unknown as Record<string, unknown> | undefined;
+    if (!sc || ["EI", "SN", "TF", "JP"].some((k) => typeof sc[k] !== "number")) return null;
+    if (!getScene(d.sceneId)) return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+
+function clearSavedProgress() {
+  try {
+    localStorage.removeItem(PROGRESS_KEY);
+  } catch {}
+}
+
 interface ClassSession {
   roomCode: string;
   studentUid: string;
@@ -72,6 +109,14 @@ function GameInner() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [showFollowUp, setShowFollowUp] = useState<string | null>(null);
   const [pendingNext, setPendingNext] = useState<{ id: string; isEnding: boolean } | null>(null);
+  // 轉場鎖：ref 擋同一瞬間的連點，state 讓選項區淡出並 disabled
+  const choiceLockRef = useRef(false);
+  const lockTargetRef = useRef<string | null>(null);
+  const failsafeRef = useRef<number | null>(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  // 單人模式進度存檔
+  const endedRef = useRef(false);
+  const [resumeOffer, setResumeOffer] = useState<SavedProgress | null>(null);
   const [ttsEnabled, setTtsEnabled] = useState(false);
   // TTS 播放狀態 (給 UI 顯示 ▶/⏸ 切換)
   const [ttsStatus, setTtsStatus] = useState<{ speaking: boolean; paused: boolean }>({
@@ -97,6 +142,16 @@ function GameInner() {
     if (history.length > 0) return;
     if (loadPretestGuess()) return; // 已經做過
     setShowPretest(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ─────── 單人模式：偵測未完成進度，詢問是否繼續 ───────
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (roomCodeFromUrl) return; // 班級／房間模式不做進度還原
+    const saved = readSavedProgress();
+    if (!saved) return;
+    setShowPretest(false);
+    setResumeOffer(saved);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─────── 班級模式 sync hook ───────
@@ -186,6 +241,58 @@ function GameInner() {
 
   const scene: Scene | undefined = useMemo(() => getScene(sceneId), [sceneId]);
 
+  // 每次前進後把進度存起來 (只限單人模式；followUp 彈窗開著時狀態不一致，先不存)
+  useEffect(() => {
+    if (roomCodeFromUrl || classSession) return;
+    if (endedRef.current || resumeOffer || showFollowUp) return;
+    if (history.length === 0) return;
+    try {
+      const data: SavedProgress = { v: 1, sceneId, scores, branch, history, ts: Date.now() };
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(data));
+    } catch {}
+  }, [sceneId, scores, branch, history, showFollowUp, resumeOffer, roomCodeFromUrl, classSession]);
+
+  // 卸載時清掉保險計時器
+  useEffect(() => {
+    return () => {
+      if (failsafeRef.current) window.clearTimeout(failsafeRef.current);
+    };
+  }, []);
+
+  function releaseTransitionLock() {
+    if (failsafeRef.current) {
+      window.clearTimeout(failsafeRef.current);
+      failsafeRef.current = null;
+    }
+    lockTargetRef.current = null;
+    choiceLockRef.current = false;
+    setIsTransitioning(false);
+  }
+
+  /** 新場景卡片進場動畫結束 → 才解鎖選項 */
+  function handleCardEntered(enteredSceneId: string) {
+    if (lockTargetRef.current !== enteredSceneId) return;
+    releaseTransitionLock();
+  }
+
+  function resumeProgress() {
+    if (!resumeOffer) return;
+    playSound("click");
+    setSceneId(resumeOffer.sceneId);
+    setScores(resumeOffer.scores);
+    setBranch(resumeOffer.branch);
+    setHistory(resumeOffer.history);
+    setResumeOffer(null);
+    window.scrollTo({ top: 0 });
+  }
+
+  function discardProgress() {
+    playSound("click");
+    clearSavedProgress();
+    setResumeOffer(null);
+    if (!loadPretestGuess()) setShowPretest(true);
+  }
+
   // 場景切換時自動唸場景內容（若 TTS 開啟）
   useEffect(() => {
     if (!scene) return;
@@ -252,7 +359,7 @@ function GameInner() {
 
   // Click choice
   function handleChoice(choice: Choice, index: number) {
-    if (!scene || showFollowUp) return;
+    if (!scene || showFollowUp || choiceLockRef.current || resumeOffer) return;
     if (isPinned) {
       // 被老師 pin 住，記錄投票但不前進
       playSound("pop");
@@ -262,7 +369,11 @@ function GameInner() {
       }
       return;
     }
+    choiceLockRef.current = true; // 先同步上鎖，擋掉快速連點
     playSound("click");
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") navigator.vibrate(15);
+    } catch {}
 
     const newScores = applyDelta(scores, choice.delta);
     setScores(newScores);
@@ -287,6 +398,8 @@ function GameInner() {
 
   function proceed(nextId: string, isEnding: boolean, finalScores: Scores) {
     if (isEnding || nextId === "__end__") {
+      endedRef.current = true;
+      clearSavedProgress();
       const type = deriveType(finalScores);
       try {
         sessionStorage.setItem(
@@ -316,6 +429,12 @@ function GameInner() {
       router.push(`/result/${type}${suffix}`);
       return;
     }
+    // 轉場鎖：等新卡片進場完成才解鎖 (保險計時器避免動畫被關閉時永久卡住)
+    choiceLockRef.current = true;
+    lockTargetRef.current = nextId;
+    setIsTransitioning(true);
+    if (failsafeRef.current) window.clearTimeout(failsafeRef.current);
+    failsafeRef.current = window.setTimeout(releaseTransitionLock, TRANSITION_FAILSAFE_MS);
     setSceneId(nextId);
     playSound("pageTurn");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -339,6 +458,9 @@ function GameInner() {
   }
 
   function handleRestart() {
+    clearSavedProgress();
+    endedRef.current = false;
+    releaseTransitionLock();
     setSceneId(START_SCENE_ID);
     setScores(initialScores);
     setBranch("main");
@@ -515,6 +637,7 @@ function GameInner() {
             animate={{ opacity: 1, rotateY: 0, x: 0, scale: 1 }}
             exit={{ opacity: 0, rotateY: -30, x: -100, scale: 0.92 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            onAnimationComplete={() => handleCardEntered(scene.id)}
             style={{ transformOrigin: "center center", transformStyle: "preserve-3d" }}
             className="stage"
           >
@@ -616,6 +739,14 @@ function GameInner() {
         </div>
 
         {/* Choices */}
+        <div
+          aria-hidden={isTransitioning || undefined}
+          style={{
+            opacity: isTransitioning ? 0 : 1,
+            transition: "opacity 0.25s ease",
+            pointerEvents: isTransitioning ? "none" : undefined,
+          }}
+        >
         <div className="choices-header">▸ YOUR CHOICE · 你會怎麼做？</div>
         <div>
           {scene.choices.map((c, i) => {
@@ -625,7 +756,7 @@ function GameInner() {
               <motion.button
                 key={i}
                 onClick={() => handleChoice(c, i)}
-                disabled={!!showFollowUp}
+                disabled={!!showFollowUp || isTransitioning || !!resumeOffer}
                 whileTap={{ scale: 0.98 }}
                 className="choice-scene"
                 style={
@@ -663,6 +794,7 @@ function GameInner() {
               </motion.button>
             );
           })}
+        </div>
         </div>
 
         {isPinned && pendingVote && pendingVote.sceneId === sceneId && (
@@ -703,6 +835,51 @@ function GameInner() {
       {/* 課前快測 modal (只在開頭顯示一次) */}
       <AnimatePresence>
         {showPretest && <PretestQuiz onDone={() => setShowPretest(false)} />}
+      </AnimatePresence>
+
+      {/* 繼續上次進度 modal (單人模式) */}
+      <AnimatePresence>
+        {resumeOffer && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-[var(--color-ink)]/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.85, y: 30 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.85, y: 30 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="繼續上次的進度"
+            >
+              <div className="text-5xl mb-3 text-center">📖</div>
+              <p className="text-base sm:text-xl text-center leading-relaxed text-[var(--color-ink)] font-black">
+                要繼續上次的進度嗎？
+              </p>
+              <p className="text-sm text-center text-[var(--color-ink)]/70 mt-2">
+                你上次已經玩到第 {resumeOffer.history.length + 1} 幕
+              </p>
+              <button
+                type="button"
+                onClick={resumeProgress}
+                className="btn-3d mt-6 w-full py-3 rounded-2xl bg-[var(--color-coral)] text-white font-black text-lg hover:bg-[var(--color-coral)]/90"
+              >
+                繼續上次的進度 →
+              </button>
+              <button
+                type="button"
+                onClick={discardProgress}
+                className="mt-3 w-full py-2 text-sm font-bold text-[var(--color-ink)]/70 underline"
+              >
+                ↻ 重新開始
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {/* Follow-up modal */}
