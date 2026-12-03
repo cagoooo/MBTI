@@ -3,11 +3,12 @@ import type { Scene } from "./types";
 /**
  * 故事結構：
  *   第一幕 (主線) scene_01 → scene_06    開學週、認識同學、社團博覽會 (分流)
- *   第二幕 (四條支線各 6 個場景)：
- *     🏃 校隊組  sport_01 ~ sport_06
- *     🎨 藝術組  art_01   ~ art_06
- *     📚 學術組  study_01 ~ study_06
- *     🤝 友誼組  friend_01 ~ friend_06
+ *   第二幕 (五條支線)：
+ *     🏃 校隊組  sport_01 ~ sport_07
+ *     🎨 藝術組  art_01   ~ art_07
+ *     📚 學術組  study_01 ~ study_07
+ *     🤝 友誼組  friend_01 ~ friend_09
+ *     🌍 公民服務隊 service_01 ~ service_07
  *   第三幕 (合流結局) final_01 → final_04   校慶與結果揭曉
  *
  * 計分軸 (delta)：
@@ -226,7 +227,7 @@ const SCENES: Scene[] = [
     speakerEmoji: "📣",
     text: [
       "週末是學校的「社團博覽會」，禮堂裡擺滿了各社團的攤位，學長姊們熱情地拉人加入。",
-      "你逛了一圈，眼睛被四個攤位吸引住了 — 但時間有限，你只能加入一個。",
+      "你逛了一圈，眼睛被幾個攤位吸引住了 — 但時間有限，你只能加入一個。",
       "你的心臟在告訴你什麼？",
     ],
     choices: [

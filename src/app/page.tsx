@@ -222,7 +222,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <StatCell label="TIME" value="~10" unit="分鐘" fillPct={35} color="" />
             <StatCell label="SCENES" value="30" unit="+ 場景" fillPct={75} color="mint" />
-            <StatCell label="BRANCHES" value="×4" unit="條支線" fillPct={50} color="sky" />
+            <StatCell label="BRANCHES" value="×5" unit="條支線" fillPct={50} color="sky" />
             <StatCell label="ENDINGS" value="16" unit="種結局" fillPct={100} color="sunny" />
           </div>
         </div>
@@ -254,18 +254,18 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <QuestCard idx="01" emoji="📖" title="讀故事" desc="進入校園情境，跟著主角體驗開學週。台詞自動加上注音，低年級也讀得順。" colorVar="--coral" exp={1} barColor="" />
-          <QuestCard idx="02" emoji="✋" title="做選擇" desc="每個情境有 3–4 個選項，沒有正解。系統默默記錄你在四個維度的傾向。" colorVar="--mint" exp={2} barColor="mint" />
+          <QuestCard idx="02" emoji="✋" title="做選擇" desc="每個情境提供不同選項，沒有正解。系統默默記錄你在四個維度的傾向。" colorVar="--mint" exp={2} barColor="mint" />
           <QuestCard idx="03" emoji="✨" title="看結果" desc="16 種結局，搭配優勢分析、成長建議、校園角色卡。可分享、可列印貼牆上。" colorVar="--sunny" exp={3} barColor="sunny" />
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-           4 BRANCHES · 四條支線
+           5 BRANCHES · 五條支線
            ═══════════════════════════════════════════════════════════ */}
       <section style={{ padding: "80px 0 40px" }}>
         <div className="section-header">
           <div className="diamond" style={{ background: "var(--mint)" }}></div>
-          <div className="label" style={{ color: "var(--mint)" }}>Branch · 四條支線</div>
+          <div className="label" style={{ color: "var(--mint)" }}>Branch · 五條支線</div>
           <div className="rule" style={{ background: "repeating-linear-gradient(90deg, var(--mint) 0 8px, transparent 8px 16px)" }}></div>
         </div>
 
@@ -292,11 +292,12 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
           <BranchPolaroid emoji="🏃" cap="校隊組" sub="SPORTS · 汗水與勝負" gradient="linear-gradient(135deg, #ffd9b0, #ff8c5a)" pinClass="" rotateClass="rotate-n2" marginTop={0} />
           <BranchPolaroid emoji="🎨" cap="藝術組" sub="ART · 創作與表達" gradient="linear-gradient(135deg, #ffd6e3, #ff6b9d)" pinClass="sky" rotateClass="rotate-2" marginTop={20} />
           <BranchPolaroid emoji="📚" cap="學術組" sub="SCHOLAR · 好奇與發現" gradient="linear-gradient(135deg, #c6e7f5, #4a9fd4)" pinClass="mint" rotateClass="rotate-n1" marginTop={0} />
           <BranchPolaroid emoji="🤝" cap="友誼組" sub="FRIEND · 陪伴與成長" gradient="linear-gradient(135deg, #bce4d4, #3f8a6e)" pinClass="sunny" rotateClass="rotate-3" marginTop={20} />
+          <BranchPolaroid emoji="🌍" cap="公民服務隊" sub="SERVICE · 關懷與行動" gradient="linear-gradient(135deg, #d8efd8, #70ad82)" pinClass="mint" rotateClass="rotate-n1" marginTop={0} />
         </div>
 
         <div
