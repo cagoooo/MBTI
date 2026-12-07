@@ -28,6 +28,8 @@
     "@types/node": "22.10.5",
     "@types/react": "19.0.7",
     "@types/react-dom": "19.0.3",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.29",
     "pinyin": "^4.0.0",
     "pinyin-pro": "^3.28.1",
     "pinyin-zhuyin": "^1.0.4",
