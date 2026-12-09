@@ -77,7 +77,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-Hant">
+    // suppressHydrationWarning：下方內嵌腳本會在 hydration 前先改 <html> 的 style（--font-scale）
+    // 與 class（zhuyin-on），避免首次 paint 閃爍；此處屬預期差異，只影響 <html> 自身屬性。
+    <html lang="zh-Hant" suppressHydrationWarning>
       <head>
         {/* 🛡️ App 內建瀏覽器防護：Google OAuth 禁止在 WebView 登入（403 disallowed_useragent）
             LINE → 自動帶 openExternalBrowser=1 跳系統預設瀏覽器
