@@ -384,7 +384,7 @@ export default async function TypeDetailPage({ params }: { params: Promise<{ typ
             </div>
           </InfoBlock>
 
-          <InfoBlock tabBg="var(--sky)" tabText="★ 你的同型名人" borderColor="var(--sky)">
+          <InfoBlock tabBg="var(--sky)" tabText="★ 你的同型名人與角色" borderColor="var(--sky)">
             <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 6 }}>
               {info.famous.map((f) => (
                 <div
@@ -411,6 +411,9 @@ export default async function TypeDetailPage({ params }: { params: Promise<{ typ
                   <span aria-hidden style={{ fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap" }}>維基百科 ↗</span>
                 </div>
               ))}
+              <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginTop: 2 }}>
+                ※ 這些是網路上常見的猜測，不是官方認證，大家看看就好。點名字可以到維基百科認識他們 ✦
+              </div>
             </div>
           </InfoBlock>
         </div>

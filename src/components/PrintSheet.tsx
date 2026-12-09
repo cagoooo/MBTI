@@ -107,7 +107,7 @@ export default function PrintSheet({ info }: Props) {
           <div>{info.futureJobs.join(" · ")}</div>
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 900, marginBottom: 4 }}>⭐ 同類名人</div>
+          <div style={{ fontWeight: 900, marginBottom: 4 }}>⭐ 同類名人與角色</div>
           <div>{info.famous.join(" · ")}</div>
         </div>
       </div>
