@@ -3,6 +3,7 @@ import SoundLink from "@/components/SoundLink";
 import { MBTI_GROUPS, MBTI_DIMENSIONS, getMBTIInfo } from "@/lib/mbti";
 import BgmController from "@/components/BgmController";
 import SiteNav from "@/components/SiteNav";
+import RubyText from "@/components/RubyText";
 
 export const metadata = {
   title: "16 型圖鑑 · MBTI 校園奇遇記",
@@ -106,10 +107,10 @@ export default function TypesIndexPage() {
           className="f-serif"
           style={{ fontWeight: 900, fontSize: "clamp(32px, 5vw, 48px)", margin: "0 0 8px", lineHeight: 1.1 }}
         >
-          4 組「二選一」，拼出你的 4 個字母
+          <RubyText>4 組「二選一」，拼出你的 4 個字母</RubyText>
         </h2>
         <p style={{ fontSize: 16, color: "var(--ink-soft)", lineHeight: 1.7, margin: "0 0 28px", maxWidth: 680 }}>
-          每一組都是在比較「比較像哪一邊」，沒有對錯、沒有好壞。
+          <RubyText>每一組都是在比較「比較像哪一邊」，沒有對錯、沒有好壞。</RubyText>
         </p>
         <div style={{ display: "grid", gap: 24 }}>
           {MBTI_DIMENSIONS.map((d) => (
@@ -118,8 +119,8 @@ export default function TypesIndexPage() {
                 <span style={{ fontFamily: "var(--font-mono)", fontWeight: 900, fontSize: 22, letterSpacing: 2 }}>
                   {d.letters[0].letter} / {d.letters[1].letter}
                 </span>
-                <span className="f-serif" style={{ fontWeight: 900, fontSize: 22 }}>{d.title}</span>
-                <span style={{ fontSize: 14, color: "var(--muted)" }}>｜{d.question}</span>
+                <span className="f-serif" style={{ fontWeight: 900, fontSize: 22 }}><RubyText>{d.title}</RubyText></span>
+                <span style={{ fontSize: 14, color: "var(--muted)" }}>｜<RubyText>{d.question}</RubyText></span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {d.letters.map((l) => (
@@ -139,20 +140,20 @@ export default function TypesIndexPage() {
                         {l.letter}
                       </span>
                       <div>
-                        <div style={{ fontWeight: 900, fontSize: 20 }}>{l.name}</div>
+                        <div style={{ fontWeight: 900, fontSize: 20 }}><RubyText>{l.name}</RubyText></div>
                         <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: 1.5, color: "var(--muted)" }}>
                           {l.en.toUpperCase()}
                         </div>
                       </div>
                     </div>
-                    <p style={{ fontWeight: 800, fontSize: 16, margin: "0 0 10px", lineHeight: 1.5 }}>{l.oneLiner}</p>
+                    <p style={{ fontWeight: 800, fontSize: 16, margin: "0 0 10px", lineHeight: 1.5 }}><RubyText>{l.oneLiner}</RubyText></p>
                     <ul style={{ margin: "0 0 10px", paddingLeft: 20, fontSize: 14, lineHeight: 1.8, color: "var(--ink-soft)" }}>
-                      {l.traits.map((x) => <li key={x}>{x}</li>)}
+                      {l.traits.map((x) => <li key={x}><RubyText>{x}</RubyText></li>)}
                     </ul>
                     <div style={{ fontSize: 14, lineHeight: 1.7, padding: "8px 12px", background: "var(--paper-warm)", borderLeft: `4px solid ${d.color}` }}>
-                      🏫 {l.campus}
+                      🏫 <RubyText>{l.campus}</RubyText>
                     </div>
-                    <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 8, lineHeight: 1.6 }}>💬 {l.tip}</div>
+                    <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 8, lineHeight: 1.6 }}>💬 <RubyText>{l.tip}</RubyText></div>
                   </article>
                 ))}
               </div>

@@ -180,6 +180,15 @@ export const MBTI_DIMENSIONS: MBTIDimension[] = [
   },
 ];
 
+/** 依單一字母取得所屬維度與字母介紹 */
+export function getLetterInfo(letter: string): { dim: MBTIDimension; info: MBTILetter } | null {
+  for (const dim of MBTI_DIMENSIONS) {
+    const info = dim.letters.find((l) => l.letter === letter);
+    if (info) return { dim, info };
+  }
+  return null;
+}
+
 const MBTI_DATA: Record<MBTIType, MBTIInfo> = {
   INTJ: {
     type: "INTJ",

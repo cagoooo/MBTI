@@ -2,7 +2,8 @@ import Link from "next/link";
 import SoundLink from "@/components/SoundLink";
 import { notFound } from "next/navigation";
 import { ALL_TYPES, type MBTIType } from "@/lib/types";
-import { getMBTIInfo, wikiUrl } from "@/lib/mbti";
+import { getMBTIInfo, getLetterInfo, wikiUrl } from "@/lib/mbti";
+import RubyText from "@/components/RubyText";
 import BgmController from "@/components/BgmController";
 import SiteNav from "@/components/SiteNav";
 
@@ -142,6 +143,50 @@ export default async function TypeDetailPage({ params }: { params: Promise<{ typ
               </span>
               的那位同學。
             </p>
+
+            {/* 字母拆解：點進去看每個字母的介紹 */}
+            <div style={{ marginTop: 28, maxWidth: 540 }}>
+              <div className="hud" style={{ marginBottom: 10, color: "var(--muted)" }}>
+                ▸ 這 4 個字母是什麼意思？
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(118px, 1fr))", gap: 10 }}>
+                {upper.split("").map((ch) => {
+                  const li = getLetterInfo(ch);
+                  if (!li) return null;
+                  return (
+                    <Link
+                      key={ch}
+                      href={`/types#letter-${ch}`}
+                      aria-label={`${ch} ${li.info.name}：看字母介紹`}
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2,
+                        padding: "10px 12px",
+                        background: "#fff",
+                        borderTop: `4px solid ${li.dim.color}`,
+                        boxShadow: "0 3px 10px rgba(0,0,0,0.08)",
+                        textDecoration: "none",
+                        color: "var(--ink)",
+                      }}
+                    >
+                      <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontWeight: 900, fontSize: 28, lineHeight: 1, color: li.dim.color }}>
+                          {ch}
+                        </span>
+                        <span style={{ fontWeight: 800, fontSize: 15 }}>
+                          <RubyText>{li.info.name}</RubyText>
+                        </span>
+                        <span aria-hidden style={{ fontSize: 16 }}>{li.info.emoji}</span>
+                      </span>
+                      <span style={{ fontSize: 12, color: "var(--ink-soft)", lineHeight: 1.5 }}>
+                        <RubyText>{li.info.oneLiner}</RubyText>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* RIGHT: character card */}
