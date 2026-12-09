@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SoundLink from "@/components/SoundLink";
-import { MBTI_GROUPS, getMBTIInfo } from "@/lib/mbti";
+import { MBTI_GROUPS, MBTI_DIMENSIONS, getMBTIInfo } from "@/lib/mbti";
 import BgmController from "@/components/BgmController";
 import SiteNav from "@/components/SiteNav";
 
@@ -96,6 +96,68 @@ export default function TypesIndexPage() {
 
         <div className="hud" style={{ marginBottom: 40 }}>
           ▸ 共 16 種人格 · 4 大群組
+        </div>
+      </section>
+
+      {/* LETTER INTRO */}
+      <section id="letters" style={{ paddingBottom: 56 }}>
+        <div className="tape sunny rotate-n1" style={{ marginBottom: 16 }}>先認識 8 個字母</div>
+        <h2
+          className="f-serif"
+          style={{ fontWeight: 900, fontSize: "clamp(32px, 5vw, 48px)", margin: "0 0 8px", lineHeight: 1.1 }}
+        >
+          4 組「二選一」，拼出你的 4 個字母
+        </h2>
+        <p style={{ fontSize: 16, color: "var(--ink-soft)", lineHeight: 1.7, margin: "0 0 28px", maxWidth: 680 }}>
+          每一組都是在比較「比較像哪一邊」，沒有對錯、沒有好壞。
+        </p>
+        <div style={{ display: "grid", gap: 24 }}>
+          {MBTI_DIMENSIONS.map((d) => (
+            <div key={d.key}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 12, color: d.color }}>
+                <span style={{ fontFamily: "var(--font-mono)", fontWeight: 900, fontSize: 22, letterSpacing: 2 }}>
+                  {d.letters[0].letter} / {d.letters[1].letter}
+                </span>
+                <span className="f-serif" style={{ fontWeight: 900, fontSize: 22 }}>{d.title}</span>
+                <span style={{ fontSize: 14, color: "var(--muted)" }}>｜{d.question}</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {d.letters.map((l) => (
+                  <article
+                    key={l.letter}
+                    id={`letter-${l.letter}`}
+                    style={{
+                      background: "#fff",
+                      padding: "18px 20px",
+                      borderTop: `5px solid ${d.color}`,
+                      boxShadow: "0 4px 14px rgba(0,0,0,0.08)",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                      <span style={{ fontSize: 36 }}>{l.emoji}</span>
+                      <span style={{ fontFamily: "var(--font-mono)", fontWeight: 900, fontSize: 40, lineHeight: 1, color: d.color }}>
+                        {l.letter}
+                      </span>
+                      <div>
+                        <div style={{ fontWeight: 900, fontSize: 20 }}>{l.name}</div>
+                        <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: 1.5, color: "var(--muted)" }}>
+                          {l.en.toUpperCase()}
+                        </div>
+                      </div>
+                    </div>
+                    <p style={{ fontWeight: 800, fontSize: 16, margin: "0 0 10px", lineHeight: 1.5 }}>{l.oneLiner}</p>
+                    <ul style={{ margin: "0 0 10px", paddingLeft: 20, fontSize: 14, lineHeight: 1.8, color: "var(--ink-soft)" }}>
+                      {l.traits.map((x) => <li key={x}>{x}</li>)}
+                    </ul>
+                    <div style={{ fontSize: 14, lineHeight: 1.7, padding: "8px 12px", background: "var(--paper-warm)", borderLeft: `4px solid ${d.color}` }}>
+                      🏫 {l.campus}
+                    </div>
+                    <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 8, lineHeight: 1.6 }}>💬 {l.tip}</div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

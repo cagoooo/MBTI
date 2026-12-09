@@ -32,6 +32,154 @@ export interface MBTIInfo {
   tipForGrowth: string;
 }
 
+/** 名人顯示名稱 → 維基百科較準確的條目名（沒列的就用顯示名稱本身，去掉括號註記） */
+const WIKI_TITLE: Record<string, string> = {
+  "哈利波特裡的妙麗 (策略版)": "妙麗·格蘭傑",
+  "鋼鐵人 Tony Stark": "東尼·史塔克",
+  "愛因斯坦": "阿爾伯特·愛因斯坦",
+  "達文西": "李奧納多·達文西",
+  "史蒂夫·賈伯斯": "史蒂夫·賈伯斯",
+  "拿破崙": "拿破崙·波拿巴",
+  "馬克吐溫": "馬克·吐溫",
+  "馬丁路德金": "馬丁·路德·金恩",
+  "聖雄甘地": "莫罕達斯·卡拉姆昌德·甘地",
+  "J.K.羅琳": "J·K·羅琳",
+  "莎士比亞": "威廉·莎士比亞",
+  "歐普拉": "歐普拉·溫芙蕾",
+  "華特迪士尼": "華特·迪士尼",
+  "羅賓威廉斯": "羅賓·威廉斯",
+  "華盛頓總統": "喬治·華盛頓",
+  "艾森豪總統": "德懷特·艾森豪",
+  "貝爾·吉羅斯": "貝爾·格里爾斯",
+  "邁可·喬丹": "麥可·喬丹",
+  "麥可·喬丹 (運動版)": "麥可·喬丹",
+  "波·迪倫": "巴布·狄倫",
+  "艾倫·迪珍妮": "艾倫·狄珍妮",
+};
+
+/** 名人的維基百科連結（繁中維基；有精確條目就直達，否則自動轉成搜尋結果） */
+export function wikiUrl(name: string): string {
+  const title = WIKI_TITLE[name] ?? name.replace(/\s*[(（].*?[)）]\s*/g, "").trim();
+  return `https://zh.wikipedia.org/w/index.php?title=Special:Search&go=Go&search=${encodeURIComponent(title)}`;
+}
+
+/** 8 個字母各自的介紹（4 組「二選一」維度） */
+export interface MBTILetter {
+  letter: "E" | "I" | "S" | "N" | "T" | "F" | "J" | "P";
+  /** 中文名 */
+  name: string;
+  /** 英文原字 */
+  en: string;
+  emoji: string;
+  /** 一句話 */
+  oneLiner: string;
+  /** 特質（3 項） */
+  traits: string[];
+  /** 校園裡的樣子 */
+  campus: string;
+  /** 小提醒（正向說法） */
+  tip: string;
+}
+
+export interface MBTIDimension {
+  key: "EI" | "SN" | "TF" | "JP";
+  title: string;
+  question: string;
+  color: string;
+  letters: [MBTILetter, MBTILetter];
+}
+
+export const MBTI_DIMENSIONS: MBTIDimension[] = [
+  {
+    key: "EI",
+    title: "能量從哪裡來",
+    question: "下課十分鐘，你比較想做什麼？",
+    color: "var(--coral)",
+    letters: [
+      {
+        letter: "E", name: "外向", en: "Extraversion", emoji: "🎉",
+        oneLiner: "跟大家在一起，電力會越來越滿。",
+        traits: ["喜歡熱鬧、人多更有勁", "想到什麼就會說出來", "容易交到新朋友"],
+        campus: "下課第一個衝出教室，跟同學玩成一團。",
+        tip: "偶爾安靜十分鐘，會更聽得見自己的想法。",
+      },
+      {
+        letter: "I", name: "內向", en: "Introversion", emoji: "📚",
+        oneLiner: "自己安靜一下，電力才會充飽。",
+        traits: ["喜歡小圈圈或一對一聊天", "先想清楚再開口", "專心做一件事很持久"],
+        campus: "下課躲在角落看書、畫畫，或跟一兩個好友聊天。",
+        tip: "你的想法很有價值，勇敢說出來讓大家聽見。",
+      },
+    ],
+  },
+  {
+    key: "SN",
+    title: "怎麼看世界",
+    question: "聽老師講新東西，你最先注意什麼？",
+    color: "var(--sky)",
+    letters: [
+      {
+        letter: "S", name: "實感", en: "Sensing", emoji: "🔍",
+        oneLiner: "相信眼睛看到、手摸到的真實。",
+        traits: ["注意細節與事實", "喜歡一步一步照做", "重視已經試過有效的方法"],
+        campus: "做實驗時照步驟操作，最先發現哪裡少了一個零件。",
+        tip: "偶爾問問「如果換個做法呢？」會有新發現。",
+      },
+      {
+        letter: "N", name: "直覺", en: "iNtuition", emoji: "💡",
+        oneLiner: "愛想像「未來可能變成怎樣」。",
+        traits: ["喜歡看全貌和意義", "點子多、愛聯想", "對新奇的事特別有興趣"],
+        campus: "上課常突然冒出「那如果……」的奇怪問題。",
+        tip: "想法很棒，也記得把小細節一起照顧好。",
+      },
+    ],
+  },
+  {
+    key: "TF",
+    title: "怎麼做決定",
+    question: "朋友做錯事，你會先想什麼？",
+    color: "var(--plum)",
+    letters: [
+      {
+        letter: "T", name: "思考", en: "Thinking", emoji: "🧠",
+        oneLiner: "做決定時，先問「合不合理」。",
+        traits: ["喜歡講道理、找原因", "說話直接、重視公平", "遇到問題先分析"],
+        campus: "同學吵架時，你會先弄清楚「到底誰說的對」。",
+        tip: "講完道理，也別忘了先關心對方的心情。",
+      },
+      {
+        letter: "F", name: "情感", en: "Feeling", emoji: "💗",
+        oneLiner: "做決定時，先問「大家會不會難過」。",
+        traits: ["很會感受別人的心情", "重視和諧與善意", "會為在乎的人努力"],
+        campus: "同學哭了，你第一個遞衛生紙過去。",
+        tip: "有時候說出實話，反而是在幫助對方。",
+      },
+    ],
+  },
+  {
+    key: "JP",
+    title: "怎麼安排生活",
+    question: "週末要出去玩，你會怎麼準備？",
+    color: "var(--mint)",
+    letters: [
+      {
+        letter: "J", name: "判斷", en: "Judging", emoji: "📅",
+        oneLiner: "喜歡有計畫，事情安排好最安心。",
+        traits: ["習慣先訂好時間表", "喜歡把事情做完、打勾", "不喜歡臨時大改變"],
+        campus: "功課提早寫完，書包前一晚就整理好。",
+        tip: "計畫被打亂也沒關係，意外有時是驚喜。",
+      },
+      {
+        letter: "P", name: "感知", en: "Perceiving", emoji: "🎈",
+        oneLiner: "喜歡隨機應變，保留彈性最自在。",
+        traits: ["愛自由、愛嘗試", "壓力一來靈感就來", "喜歡先看看再決定"],
+        campus: "臨時被點名也能應變，但作業常拖到最後一刻。",
+        tip: "替自己設幾個小期限，就不會手忙腳亂。",
+      },
+    ],
+  },
+];
+
 const MBTI_DATA: Record<MBTIType, MBTIInfo> = {
   INTJ: {
     type: "INTJ",
@@ -93,7 +241,7 @@ const MBTI_DATA: Record<MBTIType, MBTIInfo> = {
     futureJobs: ["CEO", "律師", "外交官", "導演", "總教練", "工會幹部", "非營利組織創辦人", "餐廳老闆"],
     famous: ["史蒂夫·賈伯斯", "拿破崙"],
     bestMatches: ["INTP", "INFP", "ENTP"],
-    growthPartners: ["ISFP", "INFP"],
+    growthPartners: ["ISFP", "ISFJ"],
     tipForGrowth: "讓 ENTJ 主導一個小專案，他會綻放出讓你驚訝的成熟感。",
   },
   ENTP: {
@@ -177,7 +325,7 @@ const MBTI_DATA: Record<MBTIType, MBTIInfo> = {
     futureJobs: ["老師", "心理諮商師", "活動策劃", "外交官", "公益創辦人", "婚禮主持", "社工督導", "教練"],
     famous: ["歐普拉", "馬丁路德金"],
     bestMatches: ["INFP", "ISFP", "INTP"],
-    growthPartners: ["ISTP", "INTP"],
+    growthPartners: ["ISTP", "ISTJ"],
     tipForGrowth: "ENFJ 把所有人的心情都背在身上。記得提醒他『你也可以脆弱』。",
   },
   ENFP: {
@@ -261,7 +409,7 @@ const MBTI_DATA: Record<MBTIType, MBTIInfo> = {
     futureJobs: ["經理", "校長", "軍官", "法官", "企業家", "里長", "球隊隊長", "工地監工"],
     famous: ["艾森豪總統", "希拉蕊·柯林頓"],
     bestMatches: ["ISFP", "ISTP", "INFP"],
-    growthPartners: ["INFP", "INTP"],
+    growthPartners: ["INTP", "ENFP"],
     tipForGrowth: "ESTJ 容易把感受藏在「我來處理」後面。陪他聊聊心事是好事。",
   },
   ESFJ: {
@@ -303,7 +451,7 @@ const MBTI_DATA: Record<MBTIType, MBTIInfo> = {
     futureJobs: ["機械師", "飛行員", "外科醫師", "工程師", "運動員", "汽車維修師", "木工師傅", "潛水教練"],
     famous: ["邁可·喬丹", "貝爾·吉羅斯"],
     bestMatches: ["ESFJ", "ESTJ", "ENFJ"],
-    growthPartners: ["ENFJ", "ESFJ"],
+    growthPartners: ["ENFP", "ENTJ"],
     tipForGrowth: "ISTP 用做的、不用說的。看到他默默幫忙，記得肯定他的行動。",
   },
   ISFP: {
@@ -324,7 +472,7 @@ const MBTI_DATA: Record<MBTIType, MBTIInfo> = {
     futureJobs: ["插畫家", "音樂家", "舞者", "服裝設計師", "攝影師", "髮型師", "寵物美容師", "陶藝師"],
     famous: ["麥可·傑克森", "波·迪倫"],
     bestMatches: ["ESFJ", "ESTJ", "ENFJ"],
-    growthPartners: ["ENTJ", "ESTJ"],
+    growthPartners: ["ENTJ", "ENTP"],
     tipForGrowth: "ISFP 在被打分數的環境裡會內傷。多問「你想表達什麼？」勝過「畫得像不像？」",
   },
   ESTP: {
@@ -345,7 +493,7 @@ const MBTI_DATA: Record<MBTIType, MBTIInfo> = {
     futureJobs: ["運動員", "消防員", "創業家", "業務員", "急診醫師", "戶外領隊", "警察", "巡山員"],
     famous: ["麥可·喬丹 (運動版)", "唐納·川普"],
     bestMatches: ["ISFJ", "ISTJ", "INFJ"],
-    growthPartners: ["INFJ", "INFP"],
+    growthPartners: ["INTJ", "INFP"],
     tipForGrowth: "ESTP 在靜態教學裡會躁動。給他『動手做』的任務會看到完全不一樣的他。",
   },
   ESFP: {

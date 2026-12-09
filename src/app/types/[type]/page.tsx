@@ -2,7 +2,7 @@ import Link from "next/link";
 import SoundLink from "@/components/SoundLink";
 import { notFound } from "next/navigation";
 import { ALL_TYPES, type MBTIType } from "@/lib/types";
-import { getMBTIInfo } from "@/lib/mbti";
+import { getMBTIInfo, wikiUrl } from "@/lib/mbti";
 import BgmController from "@/components/BgmController";
 import SiteNav from "@/components/SiteNav";
 
@@ -354,7 +354,16 @@ export default async function TypeDetailPage({ params }: { params: Promise<{ typ
                   }}
                 >
                   <span style={{ fontSize: 22 }}>⭐</span>
-                  <div style={{ fontWeight: 800, fontSize: 15 }}>{f}</div>
+                  <a
+                    href={wikiUrl(f)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${f}（在維基百科開啟，另開新分頁）`}
+                    style={{ fontWeight: 800, fontSize: 15, flex: 1, color: "inherit", textDecoration: "underline dotted", textUnderlineOffset: 4 }}
+                  >
+                    {f}
+                  </a>
+                  <span aria-hidden style={{ fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap" }}>維基百科 ↗</span>
                 </div>
               ))}
             </div>
